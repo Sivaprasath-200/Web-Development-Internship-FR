@@ -1,6 +1,6 @@
 # Web Development Internship — Data Alcott Systems (FreeInternships.in)
 
-This repository consolidates all **5 completed projects** built during the **Web Development Internship** at **Data Alcott Systems** ([FreeInternships.in](https://www.freeinternships.in/)).
+This repository consolidates all **5 completed projects** built during the **Web Development Internship** at **Data Alcott Systems** ([FreeInternships.in]).
 
 ---
 
@@ -11,7 +11,7 @@ This repository consolidates all **5 completed projects** built during the **Web
 | **Intern Name** | Sivaprasath K |
 | **College** | VSB Engineering College, Karur |
 | **Department** | BE — Electronics & Communication Engineering (ECE) |
-| **Organization** | Data Alcott Systems ([FreeInternships.in](https://www.freeinternships.in/)) |
+| **Organization** | Data Alcott Systems ([FreeInternships.in]) |
 | **Domain** | Web Development |
 | **Internship Type** | Short-Term Online Internship |
 | **Duration** | Dec 19, 2026 – Dec 27, 2026 (Completed — 100%) |
