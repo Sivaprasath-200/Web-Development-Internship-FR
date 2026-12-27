@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlcottCRM — Customer Management System | DAS017680</title>
+  <meta name="description" content="Data Alcott Systems Internship CRM Application (Task ID: WD-CRM-001 / #7573)" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth Overlay (Login / Register) -->
+  <div id="auth-overlay" class="auth-overlay" aria-hidden="false">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand-logo">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>AlcottCRM</span>
+        </div>
+        <p class="auth-subtitle">Data Alcott Systems &bull; Task WD-CRM-001 (#7573)</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" role="tab" aria-selected="true">Sign In</button>
+        <button id="tab-register" class="auth-tab" role="tab" aria-selected="false">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" placeholder="alex@alcottsystems.com" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+        <div class="auth-divider"><span>or</span></div>
+        <button type="button" id="demo-login-btn" class="btn btn-secondary btn-block">
+          <i class="fa-solid fa-bolt"></i> 1-Click Demo Login (Admin)
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="Jane Doe" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" placeholder="jane@company.com" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-role">Role</label>
+          <select id="reg-role">
+            <option value="Admin">Admin</option>
+            <option value="Manager">Manager</option>
+            <option value="Agent" selected>Agent</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="Min. 6 characters" minlength="6" required />
+        </div>
+        <div id="reg-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
+      </form>
+
+      <p class="auth-footer-note">Student Code: <strong>DAS017680</strong> &bull; LocalStorage Persisted</p>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Fixed Collapsible Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Main Navigation">
+      <div class="sidebar-top">
+        <div class="brand-logo">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="brand-text">AlcottCRM</span>
+        </div>
+        <button id="sidebar-collapse-btn" class="icon-btn desktop-only" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+          <i class="fa-solid fa-angles-left"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="customers">
+          <i class="fa-solid fa-users"></i>
+          <span class="nav-label">Customers</span>
+        </button>
+        <button class="nav-item" data-section="interactions">
+          <i class="fa-solid fa-comments"></i>
+          <span class="nav-label">Interactions</span>
+        </button>
+        <button class="nav-item" data-section="settings">
+          <i class="fa-solid fa-sliders"></i>
+          <span class="nav-label">Settings &amp; Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="internship-badge">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <div class="nav-label">
+            <small>Student: DAS017680</small>
+            <span>WD-CRM-001</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Sticky Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="global-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="global-search-input" placeholder="Quick search customers, companies, emails..." aria-label="Global quick search" />
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="theme-toggle-btn" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+
+          <div class="user-pill" id="topbar-user-pill" title="Click to switch role or view profile">
+            <div class="user-avatar" id="topbar-avatar">A</div>
+            <div class="user-meta">
+              <span class="user-name" id="topbar-user-name">Alex Mercer</span>
+              <span class="role-badge" id="topbar-role-badge">Admin</span>
+            </div>
+          </div>
+
+          <button id="logout-btn" class="btn btn-outline btn-sm" title="Sign Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hide-sm">Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Sections -->
+      <main class="content-area">
+        <!-- 1. DASHBOARD SECTION -->
+        <section id="section-dashboard" class="page-section active">
+          <div class="section-header">
+            <div>
+              <h1>Dashboard Overview</h1>
+              <p class="section-subtitle">Real-time CRM metrics, pipeline health, and recent customer activity.</p>
+            </div>
+            <button class="btn btn-primary" id="dash-add-customer-btn">
+              <i class="fa-solid fa-plus"></i> Add Customer
+            </button>
+          </div>
+
+          <!-- 4 KPI Stat Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon indigo"><i class="fa-solid fa-users"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Total Customers</span>
+                <h2 class="kpi-value" id="kpi-total-customers">0</h2>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon emerald"><i class="fa-solid fa-user-check"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Active Customers</span>
+                <h2 class="kpi-value" id="kpi-active-customers">0</h2>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon amber"><i class="fa-solid fa-seedling"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Active Leads</span>
+                <h2 class="kpi-value" id="kpi-active-leads">0</h2>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon sky"><i class="fa-solid fa-handshake"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Total Interactions</span>
+                <h2 class="kpi-value" id="kpi-total-interactions">0</h2>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 Interactive Chart.js Visualizations -->
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Customer Status Breakdown</h3>
+                <span class="badge-subtle">Live Data</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="statusChart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Monthly Leads &amp; Interactions</h3>
+                <span class="badge-subtle">Last 6 Months</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity Feed -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Activity Feed</h3>
+              <button class="btn btn-link" data-nav="interactions">View All</button>
+            </div>
+            <ul id="recent-activity-list" class="activity-list"></ul>
+          </div>
+        </section>
+
+        <!-- 2. CUSTOMERS SECTION -->
+        <section id="section-customers" class="page-section">
+          <div class="section-header">
+            <div>
+              <h1>Customer Directory</h1>
+              <p class="section-subtitle">Manage accounts, filter segments, and inspect customer profiles.</p>
+            </div>
+            <button class="btn btn-primary" id="add-customer-btn">
+              <i class="fa-solid fa-user-plus"></i> Add Customer
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="customer-search-input" placeholder="Search by name, email, or company..." />
+              </div>
+              <div class="filter-group">
+                <select id="customer-status-filter" aria-label="Filter by status">
+                  <option value="All">All Segments</option>
+                  <option value="Active">Active</option>
+                  <option value="Lead">Lead</option>
+                  <option value="VIP">VIP</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table" id="customers-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Company</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Segment / Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
+            <div id="customers-empty" class="empty-state hidden">
+              <i class="fa-solid fa-folder-open"></i>
+              <p>No customers match your current search or filter.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CUSTOMER DETAIL VIEW SECTION -->
+        <section id="section-customer-detail" class="page-section">
+          <div class="section-header">
+            <button class="btn btn-outline" id="back-to-customers-btn">
+              <i class="fa-solid fa-arrow-left"></i> Back to Customers
+            </button>
+            <div class="detail-header-actions">
+              <button class="btn btn-secondary" id="detail-edit-btn">
+                <i class="fa-solid fa-pen"></i> Edit Profile
+              </button>
+              <button class="btn btn-danger" id="detail-delete-btn">
+                <i class="fa-solid fa-trash"></i> Delete
+              </button>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <!-- Profile Card -->
+            <div class="card detail-profile-card">
+              <div class="detail-avatar" id="detail-avatar">JD</div>
+              <h2 id="detail-name">Customer Name</h2>
+              <p id="detail-company" class="detail-company">Company</p>
+              <span id="detail-status-badge" class="status-badge">Active</span>
+
+              <div class="detail-meta-list">
+                <div class="detail-meta-item">
+                  <i class="fa-solid fa-envelope"></i>
+                  <span id="detail-email">email@example.com</span>
+                </div>
+                <div class="detail-meta-item">
+                  <i class="fa-solid fa-phone"></i>
+                  <span id="detail-phone">+1 555 000 0000</span>
+                </div>
+                <div class="detail-meta-item">
+                  <i class="fa-solid fa-calendar-days"></i>
+                  <span>Added: <strong id="detail-created">-</strong></span>
+                </div>
+              </div>
+
+              <div class="detail-notes">
+                <h4>Account Notes</h4>
+                <p id="detail-notes-text">No notes added.</p>
+              </div>
+            </div>
+
+            <!-- Interactions Timeline & Quick Log -->
+            <div class="card detail-interactions-card">
+              <div class="card-header">
+                <h3>Interaction History</h3>
+              </div>
+
+              <form id="detail-interaction-form" class="inline-interaction-form">
+                <select id="detail-int-type" required>
+                  <option value="Call">Call</option>
+                  <option value="Email">Email</option>
+                  <option value="Meeting">Meeting</option>
+                  <option value="Note">Note</option>
+                </select>
+                <input type="text" id="detail-int-summary" placeholder="Log a call, email, or meeting note..." required />
+                <button type="submit" class="btn btn-primary btn-sm">
+                  <i class="fa-solid fa-plus"></i> Log
+                </button>
+              </form>
+
+              <ul id="detail-interactions-list" class="activity-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. INTERACTIONS SECTION -->
+        <section id="section-interactions" class="page-section">
+          <div class="section-header">
+            <div>
+              <h1>All Interactions</h1>
+              <p class="section-subtitle">Complete log of calls, emails, meetings, and notes across all accounts.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <ul id="all-interactions-list" class="activity-list"></ul>
+          </div>
+        </section>
+
+        <!-- 5. SETTINGS & PROFILE SECTION -->
+        <section id="section-settings" class="page-section">
+          <div class="section-header">
+            <div>
+              <h1>Settings &amp; Profile</h1>
+              <p class="section-subtitle">Manage your simulated role-based access, theme, and local data.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="card">
+              <h3>User Profile &amp; Role Switcher</h3>
+              <p class="text-muted">Switch your active role to test Role-Based Access Control (Admin, Manager, Agent).</p>
+              <div class="form-group">
+                <label for="settings-role-select">Active Role</label>
+                <select id="settings-role-select">
+                  <option value="Admin">Admin (Full Access)</option>
+                  <option value="Manager">Manager (Team &amp; Edit Access)</option>
+                  <option value="Agent">Agent (Standard Access)</option>
+                </select>
+              </div>
+              <div class="role-permissions-box" id="role-permissions-box"></div>
+            </div>
+
+            <div class="card">
+              <h3>Appearance &amp; Data Management</h3>
+              <p class="text-muted">Customize the interface or reset sample CRM data stored in <code>localStorage</code>.</p>
+              <div class="settings-actions">
+                <button id="settings-theme-btn" class="btn btn-secondary">
+                  <i class="fa-solid fa-circle-half-stroke"></i> Toggle Light / Dark Mode
+                </button>
+                <button id="reset-data-btn" class="btn btn-danger">
+                  <i class="fa-solid fa-rotate-left"></i> Reset Sample Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Customer Modal -->
+  <div id="customer-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="customer-modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="customer-modal-title">Add Customer</h3>
+        <button class="icon-btn modal-close-btn" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="customer-form" class="modal-body">
+        <input type="hidden" id="cust-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cust-name">Full Name *</label>
+            <input type="text" id="cust-name" required placeholder="e.g. Sarah Jenkins" />
+          </div>
+          <div class="form-group">
+            <label for="cust-company">Company *</label>
+            <input type="text" id="cust-company" required placeholder="e.g. Acme Corp" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cust-email">Email Address *</label>
+            <input type="email" id="cust-email" required placeholder="sarah@acme.com" />
+          </div>
+          <div class="form-group">
+            <label for="cust-phone">Phone Number *</label>
+            <input type="tel" id="cust-phone" required placeholder="+1 (555) 234-5678" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cust-status">Segment / Status *</label>
+          <select id="cust-status" required>
+            <option value="Active">Active</option>
+            <option value="Lead">Lead</option>
+            <option value="VIP">VIP</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cust-notes">Notes</label>
+          <textarea id="cust-notes" rows="3" placeholder="Key account details, preferences, or next steps..."></textarea>
+        </div>
+        <div id="cust-form-error" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
