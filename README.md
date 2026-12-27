@@ -1,4 +1,4 @@
-# Web Development Internship — Data Alcott Systems (FreeInternships.in)
+# Web Development Internship — Data Alcott Systems
 
 This repository consolidates all **5 completed projects** built during the **Web Development Internship** at **Data Alcott Systems** ([FreeInternships.in]).
 
